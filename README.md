@@ -1,4 +1,4 @@
-# Strain Tracking in the Microbiome
+# From Phage Genomes to the Gut Virome
 
 [Workshop slides](https://docs.google.com/presentation/d/1HxKTMPlIdvpRNFtZUOihIjvhjxmO12Sxg5Uc-ucK_wo/edit?usp=sharing)
 
@@ -73,17 +73,28 @@ Talk about flags, arguments, and help
 ## Example 1: Phage BV01 in P. vulgatus type strain
 
 Install SRA Toolkit
-conda install bioconda::sra-tools
 
+```bash
+conda install bioconda::sra-tools
+```
 Download BV01 phage sequencing
+
+```bash
 prefetch SRR12424157
 fasterq-dump --split-files SRR12424157
+```
 
 Install Spades
+
+```bash
 conda install bioconda::spades
+```
 
 Assemble BV01 phage
+
+```bash
 spades.py --isolate -1 SRR12424157_1.fastq -2 SRR12424157_2.fastq -o bv01_spades_isolate
+```
 
 BLAST a portion of the top contig on the NCBI website
 ...this will lead to Bacteroides vulgatus
@@ -105,45 +116,71 @@ View sequence record on RefSeq
   - show FASTA sequence
 
 Install NCBI Datasets CLI
+
+```bash
 conda install conda-forge::ncbi-datasets-cli
+```
 
 Download assembly
+
+```bash
 datasets download genome accession GCF_000012825.1 --include gff3,rna,cds,protein,genome,seq-report,gbff
 rm README.md
 rm md5sum.txt
 mv ncbi_dataset bvulgatus_dataset
+```
 
 Install PhiSpy
+
+```bash
 conda install bioconda::phispy
+```
 
 Run PhiSpy on B vulgatus
 PhiSpy.py bvulgatus_dataset/data/GCF_000012825.1/genomic.gbff -o phispy_bvulgatus
+
+```bash
 less phispy_bvulgatus/prophage_coordinates.tsv
+
+```
+
 Identify prophage region corresponding to phage BV01
 (actual coordinates 3,579,765 – 3,638,687)
 
 View prophage region in RefSeq record on web
 
 Install Bowtie2
+
+```bash
 conda install bioconda::bowtie2
+```
 
 Align BV01 reads to P. vulgatus genome
+
+```bash
 bowtie2-build bvulgatus_dataset/data/GCF_000012825.1/GCF_000012825.1_ASM1282v1_genomic.fna bvulgatus_dataset/data/GCF_000012825.1/GCF_000012825.1_ASM1282v1_genomic.fna
 bowtie2 --very-sensitive -x bvulgatus_dataset/data/GCF_000012825.1/GCF_000012825.1_ASM1282v1_genomic.fna -1 SRR12424157_1.fastq -2 SRR12424157_2.fastq -S bv01_bvulgatus.sam
+```
+
 Examine position of matches and find a few sequences with mismatches
 
 Install BLAST
+
+```bash
 conda install bioconda::blast
+```
 
 BLAST BV01 genome into B vulgatus
+
+```bash
 makeblastdb -dbtype nucl -in bvulgatus_dataset/data/GCF_000012825.1/GCF_000012825.1_ASM1282v1_genomic.fna
 blastn -query bv01_spades_isolate/contigs.fasta -db bvulgatus_dataset/data/GCF_000012825.1/GCF_000012825.1_ASM1282v1_genomic.fna -outfmt 7 -out bv01_blast.txt
+```
 
 Go over GeNomad results:
   * Inspect pre-computed file from Naomi
 
-How do we get to analyze the gene that is interrupted by BV01 integration?
-Is it too much to do a reference-based assembly of SAMN15759912, the BV01-cured lysogen?
+Find tspO gene and bile salt hydrolase genes in B vulgatus genome
 
 ## Example 2: Lambda-like phage in E. coli
 
@@ -160,22 +197,32 @@ Check out genes:
   * repressor and transcription regulators cro, cI, cII
 
 Download Escherichia phage 933W
+
+```bash
 datasets download genome accession GCF_000837725.1 --include gbff,gff3,rna,cds,protein,genome,seq-report
+```
 
 Look at E coli assembly on web
 https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000732965.1/
 
 Download assembly with NCBI datasets
+
+```bash
 datasets download genome accession GCF_000732965.1 --include gbff,gff3,rna,cds,protein,genome,seq-report
+```
 
 BLAST phage against bacteria
+
+```bash
 makeblastdb -dbtype nucl -in ecoli_dataset/data/GCF_000732965.1/GCF_000732965.1_ASM73296v1_genomic.fna
 blastn -query phage_dataset/data/GCF_000837725.1/GCF_000837725.1_ViralProj14043_genomic.fna -db ecoli_dataset/data/GCF_000732965.1/GCF_000732965.1_ASM73296v1_genomic.fna -outfmt 7 -out phage_blast.txt
+```
 
 Run PhiSpy on command line
+
+```bash
 PhiSpy.py ecoli_dataset/data/GCF_000732965.1/genomic.gbff -o phispy_ecoli
+```
 
 Table of prophage coordinates in E coli genome
-
-
 
