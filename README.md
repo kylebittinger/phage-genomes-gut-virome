@@ -190,7 +190,7 @@ less phispy_bvulgatus/prophage_coordinates.tsv
 
 Identify prophage region corresponding to phage BV01 (the actual coordinates are 3,579,765 – 3,638,687).
 
-Go over (GeNomad results)[genomad_bvulgatus.tsv]
+Go over [GeNomad results](genomad_bvulgatus.tsv)
 
 View prophage region in RefSeq record on web.
 
